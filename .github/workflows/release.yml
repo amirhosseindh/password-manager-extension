@@ -35,7 +35,7 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           cd build/chrome-mv3-prod
-          zip -r "../../password-manager-extension-chromium-v${VERSION}.zip" .
+          zip -r "../password-manager-extension-chromium-v${VERSION}.zip" .
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
