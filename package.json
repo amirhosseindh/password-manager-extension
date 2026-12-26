@@ -1,0 +1,46 @@
+{
+  "name": "password-generator-extension",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "extension:dev": "plasmo dev",
+    "extension:build": "plasmo build"
+  },
+  "dependencies": {
+    "@emotion/cache": "11.14.0",
+    "@emotion/react": "11.14.0",
+    "@emotion/styled": "11.14.0",
+    "@mui/icons-material": "7.3.5",
+    "@mui/material": "7.3.5",
+    "@mui/material-nextjs": "7.3.5",
+    "next": "16.4.5",
+    "postcss": "^8.5.32",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.5",
+    "plasmo": "^0.90.5",
+    "typescript": "^5"
+  },
+  "description": "Password generator website and Chrome extension",
+  "manifest": {
+    "name": "Password Generator",
+    "description": "Generate strong passwords with customizable character sets.",
+    "version": "1.0.0",
+    "manifest_version": 3,
+    "permissions": [
+      "storage"
+    ],
+    "host_permissions": []
+  }
+}
