@@ -9,8 +9,13 @@ A browser extension and companion web interface for generating strong passwords 
 - View password-strength feedback.
 - Copy generated passwords.
 - Save and manage login credentials.
-- Suggest saved credentials on supported login forms.
-- Offer password generation from password fields.
+- Suggest saved credentials on supported login forms: when you focus a
+  username or password field, saved logins for the site appear in a
+  dropdown anchored **below the password field**.
+- Generate a password from any password field: a permanent key button
+  sits at the end **inside** the password input (always visible, even
+  without focus, and glued to the field while scrolling). Click it to
+  open the generator.
 - Light and dark appearance options.
 
 ## Tech Stack
@@ -44,8 +49,8 @@ The repository contains both the companion web application and the browser-exten
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-cd YOUR_REPOSITORY
+git clone https://github.com/amirhosseindh/password-manager-extension.git
+cd password-manager-extension
 ```
 
 Install dependencies:
@@ -90,25 +95,27 @@ Follow the Plasmo output and your target browser's extension-loading instruction
 
 | Dark theme | Light theme |
 | :---: | :---: |
-| ![Password generator popup in dark theme](assets/screenshots/password-generator-popup-dark.png) | ![Password generator popup in light theme](assets/screenshots/password-generator-popup-light.png) |
+| ![Password generator popup in dark theme](https://private-us-east-1.manuscdn.com/sessionFile/5t4XcpGcExvLlKgnly8IRQ/sandbox/P3Ns6ZtAw6vnalt0RSHMS1-images_1798289148743_na1fn_L2hvbWUvdWJ1bnR1L3Bhc3N3b3JkLW1hbmFnZXItZXh0ZW5zaW9uLWZpeGVkL2Fzc2V0cy9zY3JlZW5zaG90cy9wYXNzd29yZC1nZW5lcmF0b3ItcG9wdXAtZGFyaw.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvNXQ0WGNwR2NFeHZMbEtnbmx5OElSUS9zYW5kYm94L1AzTnM2WnRBdzZ2bmFsdDBSU0hNUzEtaW1hZ2VzXzE3OTgyODkxNDg3NDNfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwzQmhjM04zYjNKa0xXMWhibUZuWlhJdFpYaDBaVzV6YVc5dUxXWnBlR1ZrTDJGemMyVjBjeTl6WTNKbFpXNXphRzkwY3k5d1lYTnpkMjl5WkMxblpXNWxjbUYwYjNJdGNHOXdkWEF0WkdGeWF3LnBuZyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5OTk3MTIwMH19fV19&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEUCIQCSqPezv5YNc~ZkStA76lF7RZkcrhRBIUDl5xw5fhnfQQIgYdS64LaxYYlu5hKAj-eLea9qZQyu8L1~LLuJr5xqps4_) | ![Password generator popup in light theme](https://private-us-east-1.manuscdn.com/sessionFile/5t4XcpGcExvLlKgnly8IRQ/sandbox/P3Ns6ZtAw6vnalt0RSHMS1-images_1798289148743_na1fn_L2hvbWUvdWJ1bnR1L3Bhc3N3b3JkLW1hbmFnZXItZXh0ZW5zaW9uLWZpeGVkL2Fzc2V0cy9zY3JlZW5zaG90cy9wYXNzd29yZC1nZW5lcmF0b3ItcG9wdXAtbGlnaHQ.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvNXQ0WGNwR2NFeHZMbEtnbmx5OElSUS9zYW5kYm94L1AzTnM2WnRBdzZ2bmFsdDBSU0hNUzEtaW1hZ2VzXzE3OTgyODkxNDg3NDNfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwzQmhjM04zYjNKa0xXMWhibUZuWlhJdFpYaDBaVzV6YVc5dUxXWnBlR1ZrTDJGemMyVjBjeTl6WTNKbFpXNXphRzkwY3k5d1lYTnpkMjl5WkMxblpXNWxjbUYwYjNJdGNHOXdkWEF0YkdsbmFIUS5wbmciLCJDb25kaXRpb24iOnsiRGF0ZUxlc3NUaGFuIjp7IkFXUzpFcG9jaFRpbWUiOjE3OTk5NzEyMDB9fX1dfQ__&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEQCIEfeLrvWai0ZwofjPfbvWqOzVRV3GcyR5eSKSWPLesl-AiBqgt6NMCP5NIz9qc98opJY34uDcL~USbJlG0BEfcEnZA__) |
 
-### Inline credential suggestion
+### Password field with generator button
 
-Saved credentials are suggested directly on supported login forms.
+Saved credentials are suggested directly on supported login forms, in a
+dropdown below the password field. The generator is opened from the
+permanent key button inside the password field:
 
-![Inline password suggestion on a login form](assets/screenshots/inline-password-suggestion.png)
+![Password field with the key button to generate a strong password](https://private-us-east-1.manuscdn.com/sessionFile/5t4XcpGcExvLlKgnly8IRQ/sandbox/P3Ns6ZtAw6vnalt0RSHMS1-images_1798289148743_na1fn_L2hvbWUvdWJ1bnR1L3Bhc3N3b3JkLW1hbmFnZXItZXh0ZW5zaW9uLWZpeGVkL2Fzc2V0cy9zY3JlZW5zaG90cy9pbmxpbmUtcGFzc3dvcmQtc3VnZ2VzdGlvbg.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvNXQ0WGNwR2NFeHZMbEtnbmx5OElSUS9zYW5kYm94L1AzTnM2WnRBdzZ2bmFsdDBSU0hNUzEtaW1hZ2VzXzE3OTgyODkxNDg3NDNfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwzQmhjM04zYjNKa0xXMWhibUZuWlhJdFpYaDBaVzV6YVc5dUxXWnBlR1ZrTDJGemMyVjBjeTl6WTNKbFpXNXphRzkwY3k5cGJteHBibVV0Y0dGemMzZHZjbVF0YzNWbloyVnpkR2x2YmcucG5nIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk5OTcxMjAwfX19XX0_&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEUCIQCm4pNDDALfLV7gtAAJ2E8PXrtdksiH0sgpwtitvqyZhwIgH8sTRtIz8QO2F2x-jk~3XCWNOT431HscuUy-It0DyVo_)
 
 ### Save password prompt
 
 After a successful sign-in, the extension offers to save the new credentials.
 
-![Save password prompt](assets/screenshots/save-password-prompt.png)
+![Save password prompt](https://private-us-east-1.manuscdn.com/sessionFile/5t4XcpGcExvLlKgnly8IRQ/sandbox/P3Ns6ZtAw6vnalt0RSHMS1-images_1798289148743_na1fn_L2hvbWUvdWJ1bnR1L3Bhc3N3b3JkLW1hbmFnZXItZXh0ZW5zaW9uLWZpeGVkL2Fzc2V0cy9zY3JlZW5zaG90cy9zYXZlLXBhc3N3b3JkLXByb21wdA.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvNXQ0WGNwR2NFeHZMbEtnbmx5OElSUS9zYW5kYm94L1AzTnM2WnRBdzZ2bmFsdDBSU0hNUzEtaW1hZ2VzXzE3OTgyODkxNDg3NDNfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwzQmhjM04zYjNKa0xXMWhibUZuWlhJdFpYaDBaVzV6YVc5dUxXWnBlR1ZrTDJGemMyVjBjeTl6WTNKbFpXNXphRzkwY3k5ellYWmxMWEJoYzNOM2IzSmtMWEJ5YjIxd2RBLnBuZyIsIkNvbmRpdGlvbiI6eyJEYXRlTGVzc1RoYW4iOnsiQVdTOkVwb2NoVGltZSI6MTc5OTk3MTIwMH19fV19&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEQCIEXE8~Z9sd-6IeqrmYjOIcVEfxBYeGOosyIuoqxSJwrSAiBBQkeTZtGtbZbKbBkHEdm1r4btE07yMiU97dromC6aYw__)
 
 ### Saved passwords
 
 Saved logins can be reviewed and managed from the extension.
 
-![Saved passwords list](assets/screenshots/saved-passwords.png)
+![Saved passwords list](https://private-us-east-1.manuscdn.com/sessionFile/5t4XcpGcExvLlKgnly8IRQ/sandbox/P3Ns6ZtAw6vnalt0RSHMS1-images_1798289148743_na1fn_L2hvbWUvdWJ1bnR1L3Bhc3N3b3JkLW1hbmFnZXItZXh0ZW5zaW9uLWZpeGVkL2Fzc2V0cy9zY3JlZW5zaG90cy9zYXZlZC1wYXNzd29yZHM.png?Policy=eyJTdGF0ZW1lbnQiOlt7IlJlc291cmNlIjoiaHR0cHM6Ly9wcml2YXRlLXVzLWVhc3QtMS5tYW51c2Nkbi5jb20vc2Vzc2lvbkZpbGUvNXQ0WGNwR2NFeHZMbEtnbmx5OElSUS9zYW5kYm94L1AzTnM2WnRBdzZ2bmFsdDBSU0hNUzEtaW1hZ2VzXzE3OTgyODkxNDg3NDNfbmExZm5fTDJodmJXVXZkV0oxYm5SMUwzQmhjM04zYjNKa0xXMWhibUZuWlhJdFpYaDBaVzV6YVc5dUxXWnBlR1ZrTDJGemMyVjBjeTl6WTNKbFpXNXphRzkwY3k5ellYWmxaQzF3WVhOemQyOXlaSE0ucG5nIiwiQ29uZGl0aW9uIjp7IkRhdGVMZXNzVGhhbiI6eyJBV1M6RXBvY2hUaW1lIjoxNzk5OTcxMjAwfX19XX0_&Key-Pair-Id=K2QY5QTL8JSY6C&Signature=MEUCIQD03k2~Dk-bn5N-jzC5f6gryzYVepln8BJQorVpR3qgtAIgUjc4RTla57IjB5WjA1cGuXlbkAL03y7HjMBp3AaqSGg_)
 
 ## Security & Privacy
 
@@ -144,13 +151,41 @@ can be advertised as supported.
 
 ## Automated Releases
 
-Pushing a Git tag that starts with `v` (for example, `v0.1.0`) triggers GitHub Actions.
-The workflow installs dependencies, builds the extension with Plasmo, packages the
-production output, and attaches the ZIP file to a GitHub Release.
+Pushing a Git tag that starts with `v` (for example, `v0.2.0`) triggers GitHub Actions.
+The workflow type-checks the code, installs dependencies, builds the extension with
+Plasmo, packages the production output as a versioned ZIP, and attaches it to a
+GitHub Release with auto-generated notes.
+
+To publish a release:
+
+```bash
+# 1. bump "version" in package.json (keep it in sync with the tag)
+# 2. commit the changes
+git add -A
+git commit -m "release: v0.2.0"
+git push
+
+# 3. tag and push — this triggers the release workflow
+git tag v0.2.0
+git push origin v0.2.0
+```
 
 ## Contributing
 
 Bug reports, suggestions, and pull requests are welcome. Please describe the change and include reproduction steps for bug reports.
+
+## Changelog
+
+### v0.2.0
+
+- Saved-login suggestions now appear below the password field.
+- The "Generate a strong password" item was removed from the suggestions menu.
+- Added a permanent key button inside password fields to open the generator.
+- The key button stays glued to its field while scrolling.
+
+### v0.1.0
+
+- Initial release: password generator, saved credentials, save prompt.
 
 ## License
 
