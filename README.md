@@ -2,8 +2,6 @@
 
 A browser extension and companion web interface for generating strong passwords and managing saved login credentials.
 
-![Password Manager & Generator banner](assets/screenshots/banner.png)
-
 ## Features
 
 - Generate customizable passwords.
@@ -88,7 +86,29 @@ Follow the Plasmo output and your target browser's extension-loading instruction
 
 ## Screenshots
 
-The banner above is a promotional mockup for the project, not a screenshot of the running extension. Actual interface screenshots can be added here as the project is tested in a browser.
+### Password generator
+
+| Dark theme | Light theme |
+| :---: | :---: |
+| ![Password generator popup in dark theme](assets/screenshots/password-generator-popup-dark.png) | ![Password generator popup in light theme](assets/screenshots/password-generator-popup-light.png) |
+
+### Inline credential suggestion
+
+Saved credentials are suggested directly on supported login forms.
+
+![Inline password suggestion on a login form](assets/screenshots/inline-password-suggestion.png)
+
+### Save password prompt
+
+After a successful sign-in, the extension offers to save the new credentials.
+
+![Save password prompt](assets/screenshots/save-password-prompt.png)
+
+### Saved passwords
+
+Saved logins can be reviewed and managed from the extension.
+
+![Saved passwords list](assets/screenshots/saved-passwords.png)
 
 ## Security & Privacy
 
