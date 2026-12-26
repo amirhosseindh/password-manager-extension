@@ -1,8 +1,3 @@
-// Content script: runs on every website.
-// 1) Detects a submitted login form and offers to save it.
-// 2) Suggests saved logins when the user focuses a username / password field.
-// 3) Offers the password generator on password fields.
-
 import type { PlasmoCSConfig } from "plasmo";
 
 export const config: PlasmoCSConfig = {
@@ -101,7 +96,12 @@ const CSS = `
   .item{padding:9px 12px;cursor:pointer}
   .item:hover{background:#26323e}
   .item small{display:block;color:#94a3b8;margin-top:2px}
-  .gen{color:#80e6a5;font-weight:700;border-top:1px solid #2b3948}
+  .keybtn{position:fixed;z-index:2147483647;width:36px;height:36px;border-radius:10px;
+          display:flex;align-items:center;justify-content:center;cursor:pointer;
+          background:#1d2732;border:1px solid #35c987;box-shadow:0 2px 8px rgba(0,0,0,.35);
+          font-size:19px;line-height:1;padding:0}
+  .keybtn:hover{background:#26323e}
+  .keybtn:active{background:#2f9e6e}
 `;
 
 function mount(): { host: HTMLElement; root: ShadowRoot } {
@@ -224,10 +224,67 @@ checkPending(); // after a page load: was a login just submitted?
 /* ---------- 2) + 3) suggestions and generator ---------- */
 
 let menu: HTMLElement | null = null;
+// The 🔑 button is PERMANENT: one per visible password field, always
+// shown (even without focus) and only repositioned on scroll/resize.
+// It is intentionally NOT removed by closeMenu().
+// NOTE: keep a direct reference to the button itself. The shadow root
+// is "closed", so `host.shadowRoot` is null from the outside and the
+// button cannot be looked up later — that made it stay behind (detached
+// from the field) whenever the page scrolled.
+const keyButtons = new Map<
+  HTMLInputElement,
+  { host: HTMLElement; btn: HTMLElement }
+>();
 
 function closeMenu() {
   menu?.remove();
   menu = null;
+}
+
+const KEY_SIZE = 36;
+
+function positionKeyButton(input: HTMLInputElement, btn: HTMLElement) {
+  const r = input.getBoundingClientRect();
+  btn.style.left = `${r.right - KEY_SIZE - 6}px`;
+  btn.style.top = `${r.top + (r.height - KEY_SIZE) / 2}px`;
+}
+
+function ensureKeyButton(input: HTMLInputElement) {
+  if (keyButtons.has(input)) return;
+  const { host, root } = mount();
+  const btn = el("button", "keybtn", "🔑");
+  btn.type = "button";
+  btn.title = "Generate a strong password";
+  btn.setAttribute("aria-label", "Generate a strong password");
+  // mousedown + preventDefault keeps focus on the password input
+  btn.onmousedown = (ev) => {
+    ev.preventDefault();
+    send({ type: "openGenerator" });
+    closeMenu();
+  };
+  root.append(btn);
+  keyButtons.set(input, { host, btn });
+  positionKeyButton(input, btn);
+}
+
+function refreshKeyButtons() {
+  keyButtons.forEach(({ host, btn }, input) => {
+    if (!input.isConnected || !isVisible(input)) {
+      host.remove();
+      keyButtons.delete(input);
+      return;
+    }
+    positionKeyButton(input, btn);
+  });
+}
+
+function scanPasswordFields() {
+  document
+    .querySelectorAll<HTMLInputElement>('input[type="password"]')
+    .forEach((input) => {
+      if (isVisible(input)) ensureKeyButton(input);
+    });
+  refreshKeyButtons();
 }
 
 async function onFocus(e: FocusEvent) {
@@ -241,17 +298,25 @@ async function onFocus(e: FocusEvent) {
   if (!fields || (isPass ? fields.pass : fields.user) !== input) return;
 
   const logins = (await send<SavedLogin[]>({ type: "getBySite", site })) ?? [];
-  if (!logins.length && !isPass) return;
+  if (!logins.length) return;
 
   closeMenu();
+  const passRect = fields.pass.getBoundingClientRect();
+
+  // Saved-login suggestions ONLY: dropdown anchored below the PASSWORD
+  // field. The 🔑 button is permanent and is handled separately below.
   const { host, root } = mount();
   menu = host;
 
-  const rect = input.getBoundingClientRect();
   const box = el("div", "box menu");
-  box.style.left = `${rect.left}px`;
-  box.style.top = `${rect.bottom + 4}px`;
-  box.style.width = `${Math.max(rect.width, 240)}px`;
+  const width = Math.max(passRect.width, 240);
+  const left = Math.max(
+    0,
+    Math.min(passRect.left, window.innerWidth - width - 8),
+  );
+  box.style.left = `${left}px`;
+  box.style.top = `${passRect.bottom + 4}px`;
+  box.style.width = `${width}px`;
 
   // mousedown + preventDefault keeps the focus on the input
   logins.forEach((login) => {
@@ -259,27 +324,24 @@ async function onFocus(e: FocusEvent) {
     item.append(el("small", "", "••••••••"));
     item.onmousedown = (ev) => {
       ev.preventDefault();
-      if (fields.user && login.username) setValue(fields.user, login.username);
+      if (fields.user && login.username)
+        setValue(fields.user, login.username);
       setValue(fields.pass, login.password);
       closeMenu();
     };
     box.append(item);
   });
 
-  if (isPass) {
-    const gen = el("div", "item gen", "🔑 Generate a strong password");
-    gen.onmousedown = (ev) => {
-      ev.preventDefault();
-      send({ type: "openGenerator" });
-      closeMenu();
-    };
-    box.append(gen);
-  }
-
   root.append(box);
+
+  // If there is not enough room below the password field, show it above.
+  const boxRect = box.getBoundingClientRect();
+  if (boxRect.bottom > window.innerHeight - 8) {
+    const top = passRect.top - boxRect.height - 4;
+    if (top >= 8) box.style.top = `${top}px`;
+  }
 }
 
-document.addEventListener("focusin", onFocus, true);
 document.addEventListener(
   "focusout",
   () => {
@@ -291,8 +353,47 @@ document.addEventListener(
   },
   true,
 );
-document.addEventListener("scroll", closeMenu, true);
-window.addEventListener("resize", closeMenu);
+// Scroll/resize: close the temporary suggestions menu, but KEEP the
+// permanent 🔑 buttons — just move them with their inputs so they stay
+// glued to the password field. Capture phase catches scrolling inside
+// nested containers too; rAF coalesces bursts of scroll events.
+let refreshRaf = 0;
+function scheduleRefreshKeyButtons() {
+  if (refreshRaf) return;
+  refreshRaf = requestAnimationFrame(() => {
+    refreshRaf = 0;
+    refreshKeyButtons();
+  });
+}
+document.addEventListener(
+  "scroll",
+  () => {
+    closeMenu();
+    scheduleRefreshKeyButtons();
+  },
+  { capture: true, passive: true },
+);
+window.addEventListener("scroll", scheduleRefreshKeyButtons, {
+  capture: true,
+  passive: true,
+});
+window.addEventListener("resize", () => {
+  closeMenu();
+  scheduleRefreshKeyButtons();
+});
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMenu();
+});
+
+/* ---------- permanent 🔑 button: scan + watch for new fields ---------- */
+
+scanPasswordFields(); // fields already on the page at load
+
+// Pages that render the login form later (React/Vue/SPA) or toggle
+// visibility: keep the 🔑 button attached to every password field.
+new MutationObserver(() => scanPasswordFields()).observe(document.body, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["type", "style", "class"],
 });
